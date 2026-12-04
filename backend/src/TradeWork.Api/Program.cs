@@ -3,14 +3,12 @@ using TradeWork.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString =
-    builder.Configuration.GetConnectionString("Default")
-    ?? throw new InvalidOperationException("Missing ConnectionStrings:Default");
-builder.Services.AddSingleton(new DbConnectionFactory(connectionString));
-
-DatabaseMigrator.Migrate(connectionString);
+builder.Services.AddSingleton(sp =>
+    new DbConnectionFactory(GetConnectionString(sp.GetRequiredService<IConfiguration>())));
 
 var app = builder.Build();
+
+DatabaseMigrator.Migrate(GetConnectionString(app.Configuration));
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
 
@@ -25,3 +23,7 @@ app.MapGet(
 );
 
 app.Run();
+
+static string GetConnectionString(IConfiguration config) =>
+    config.GetConnectionString("Default")
+    ?? throw new InvalidOperationException("Missing ConnectionStrings:Default");
