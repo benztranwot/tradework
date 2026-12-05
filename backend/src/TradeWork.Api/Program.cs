@@ -1,14 +1,15 @@
 using Dapper;
+using TradeWork.Application;
 using TradeWork.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSingleton(sp =>
-    new DbConnectionFactory(GetConnectionString(sp.GetRequiredService<IConfiguration>())));
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure();
 
 var app = builder.Build();
 
-DatabaseMigrator.Migrate(GetConnectionString(app.Configuration));
+DatabaseMigrator.Migrate(app.Services.GetRequiredService<DbConnectionFactory>().ConnectionString);
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
 
@@ -23,7 +24,3 @@ app.MapGet(
 );
 
 app.Run();
-
-static string GetConnectionString(IConfiguration config) =>
-    config.GetConnectionString("Default")
-    ?? throw new InvalidOperationException("Missing ConnectionStrings:Default");
