@@ -11,6 +11,7 @@ public static class DatabaseMigrator
         var upgrader = DeployChanges
             .To.PostgresqlDatabase(connectionString)
             .WithScriptsEmbeddedInAssembly(typeof(DatabaseMigrator).Assembly)
+            .WithTransactionPerScript()
             .LogToConsole()
             .Build();
 
