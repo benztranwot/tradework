@@ -40,4 +40,12 @@ public sealed class UserTests
     {
         Should.Throw<ArgumentException>(() => User.Register(" ", "bob@example.com", UserRole.Client, Now));
     }
+
+    [Fact]
+    public void Register_truncates_created_at_to_microseconds()
+    {
+        var user = User.Register(ExternalId, "bob@example.com", UserRole.Client, Now.AddTicks(7));
+
+        user.CreatedAt.ShouldBe(Now);
+    }
 }

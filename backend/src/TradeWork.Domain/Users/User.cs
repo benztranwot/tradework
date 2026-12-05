@@ -23,7 +23,8 @@ public sealed class User
         if (!Enum.IsDefined(role))
             throw new ArgumentOutOfRangeException(nameof(role), role, "Unknown role.");
 
-        return new User(Guid.CreateVersion7(now), externalId, NormalizeEmail(email), role, now);
+        var createdAt = TruncateToMicroseconds(now);
+        return new User(Guid.CreateVersion7(createdAt), externalId, NormalizeEmail(email), role, createdAt);
     }
 
     public static User Restore(
@@ -35,4 +36,7 @@ public sealed class User
         ArgumentException.ThrowIfNullOrWhiteSpace(email);
         return email.Trim().ToLowerInvariant();
     }
+
+    private static DateTimeOffset TruncateToMicroseconds(DateTimeOffset value) =>
+        value.AddTicks(-(value.Ticks % TimeSpan.TicksPerMicrosecond));
 }
