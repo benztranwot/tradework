@@ -24,6 +24,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:Default"] = _db.GetConnectionString(),
+                ["Auth:RequireHttpsMetadata"] = "false",
             }));
     }
 }
