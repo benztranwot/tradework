@@ -4,7 +4,7 @@ namespace TradeWork.Application.Abstractions;
 
 public interface IUserRepository
 {
-    Task<User?> GetByEmailAsync(string normalizedEmail, CancellationToken cancellationToken);
+    Task<User?> GetByExternalIdAsync(string externalId, CancellationToken cancellationToken);
 
     Task<bool> TryAddAsync(User user, CancellationToken cancellationToken);
 }
